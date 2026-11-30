@@ -410,6 +410,40 @@ function handleAdmin($action, $parts) {
                             exit;
                         }
 
+                        // Handle deletion of music
+                        if (!empty($_POST['delete_music'])) {
+                            if (!empty($wedding['music_url']) && strpos($wedding['music_url'], 'uploads/music') !== false) {
+                                Helpers\ImageHelper::deleteFiles($wedding['music_url'], '');
+                            }
+                            $data['music_url'] = '';
+                        }
+                        unset($data['delete_music']);
+
+                        // Handle upload of audio file (.mp3, .m4a, .wav, .ogg, .aac)
+                        if (isset($_FILES['music_file']) && $_FILES['music_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+                            $file = $_FILES['music_file'];
+                            if ($file['error'] === UPLOAD_ERR_OK) {
+                                $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                                $allowedExt = ['mp3', 'm4a', 'wav', 'ogg', 'aac'];
+                                if (in_array($ext, $allowedExt)) {
+                                    $uploadDir = __DIR__ . '/uploads/music/' . $id;
+                                    if (!is_dir($uploadDir)) {
+                                        mkdir($uploadDir, 0755, true);
+                                    }
+                                    if (!empty($wedding['music_url']) && strpos($wedding['music_url'], 'uploads/music') !== false) {
+                                        Helpers\ImageHelper::deleteFiles($wedding['music_url'], '');
+                                    }
+                                    $filename = 'audio_' . bin2hex(random_bytes(8)) . '.' . $ext;
+                                    $targetPath = $uploadDir . '/' . $filename;
+                                    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+                                        $appRoot  = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_FILENAME'])), '/');
+                                        $base     = isset($GLOBALS['base']) ? rtrim($GLOBALS['base'], '/') : '';
+                                        $data['music_url'] = $base . '/' . ltrim(str_replace('\\', '/', substr($targetPath, strlen($appRoot))), '/');
+                                    }
+                                }
+                            }
+                        }
+
                         // Handle deletion of custom OG image
                         if (!empty($_POST['delete_og_image'])) {
                             if (!empty($wedding['og_image'])) {

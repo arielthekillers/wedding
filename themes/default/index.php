@@ -2121,9 +2121,17 @@ if (preg_match('#(uploads/.+)$#', $rawOgImage, $m)) {
     <div id="musicControls">
         <?php if ($yt_id): ?>
             <div id="musicPlayerDiv" style="position: absolute; left: -9999px; top: -9999px;"></div>
-        <?php else: ?>
+        <?php else: 
+            $musicSrc = $wedding['music_url'];
+            if (!preg_match('#^https?://#i', $musicSrc)) {
+                $basePath = isset($GLOBALS['base']) ? rtrim($GLOBALS['base'], '/') : '';
+                if (preg_match('#(uploads/.+)$#', $musicSrc, $m)) {
+                    $musicSrc = ($basePath ? $basePath : '') . '/' . $m[1];
+                }
+            }
+        ?>
             <audio id="bgMusic" loop preload="auto">
-                <source src="<?= htmlspecialchars($wedding['music_url']) ?>" type="audio/mpeg">
+                <source src="<?= htmlspecialchars($musicSrc) ?>">
             </audio>
         <?php endif; ?>
 

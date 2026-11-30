@@ -79,10 +79,94 @@ include __DIR__ . '/partials/wedding_nav.php';
             <?php endif; ?>
         </div>
 
-        <div class="form-group" style="margin-top:16px;">
-            <label class="form-label">URL Musik Latar <small>(Tautan file MP3 atau YouTube)</small></label>
-            <input type="url" name="music_url" class="form-control"
-                   value="<?= htmlspecialchars($wedding['music_url'] ?? '', ENT_QUOTES) ?>" placeholder="https://example.com/music.mp3 atau https://youtube.com/watch?v=...">
+        <!-- ── MUSIK LATAR UNDANGAN (AUDIO PLAYER & UPLOAD) ── -->
+        <div class="form-group" style="margin-top:20px; padding:18px; background:#f8fafc; border-radius:14px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <label class="form-label" style="margin-bottom:2px; font-weight:700; color:#1e293b; display:flex; align-items:center; gap:6px;">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="text-rose-500"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                        Musik Latar Undangan (Background Music)
+                    </label>
+                    <p style="margin:0; font-size:0.78rem; color:#64748b;">
+                        Musik yang akan otomatis diputar saat tamu menekan tombol "Buka Undangan".
+                    </p>
+                </div>
+                <div>
+                    <?php if (!empty($wedding['music_url'])): ?>
+                        <span style="background:#dcfce7; color:#166534; font-size:0.72rem; font-weight:700; padding:4px 12px; border-radius:20px; display:inline-block;">
+                            ✓ Musik Aktif
+                        </span>
+                    <?php else: ?>
+                        <span style="background:#f1f5f9; color:#64748b; font-size:0.72rem; font-weight:600; padding:4px 12px; border-radius:20px; display:inline-block;">
+                            Belum Ada Musik
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <?php if (!empty($wedding['music_url'])): 
+                $isLocalMusic = strpos($wedding['music_url'], 'uploads/music') !== false;
+                $isYouTube = preg_match("/(?:youtube\.com|youtu\.be)/", $wedding['music_url']);
+                $audioPreviewSrc = $wedding['music_url'];
+                if (!$isYouTube && !preg_match('#^https?://#i', $audioPreviewSrc)) {
+                    $basePath = isset($base) ? rtrim($base, '/') : (isset($GLOBALS['base']) ? rtrim($GLOBALS['base'], '/') : '');
+                    if (preg_match('#(uploads/.+)$#', $audioPreviewSrc, $m)) {
+                        $audioPreviewSrc = ($basePath ? $basePath : '') . '/' . $m[1];
+                    }
+                }
+            ?>
+            <!-- Audio Preview Player if available -->
+            <div style="background:#ffffff; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:14px;">
+                <div style="font-size:0.8rem; font-weight:600; color:#334155; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+                    <span>Musik Saat Ini: <strong><?= $isLocalMusic ? 'File MP3 (Server)' : ($isYouTube ? 'YouTube Link' : 'External Audio') ?></strong></span>
+                    <label class="form-check" style="font-size:0.76rem; color:#dc2626; margin:0; cursor:pointer;">
+                        <input type="checkbox" name="delete_music" value="1">
+                        <span>Hapus musik ini</span>
+                    </label>
+                </div>
+                <?php if (!$isYouTube): ?>
+                    <audio controls style="width:100%; height:36px; outline:none;" preload="none">
+                        <source src="<?= htmlspecialchars($audioPreviewSrc) ?>">
+                        Browser Anda tidak mendukung audio player.
+                    </audio>
+                <?php else: ?>
+                    <div style="font-size:0.75rem; color:#64748b; word-break:break-all;">
+                        <?= htmlspecialchars($wedding['music_url']) ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+
+            <div class="form-grid g2" style="gap:14px;">
+                <!-- Opsi 1: Upload File MP3 (Direkomendasikan) -->
+                <div style="background:#ffffff; padding:14px; border-radius:10px; border:1.5px dashed #cbd5e1;">
+                    <div style="font-weight:700; font-size:0.84rem; color:#0f172a; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+                        <span>Upload File Audio</span>
+                        <span style="background:#fee2e2; color:#ef4444; font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:12px;">Rekomendasi</span>
+                    </div>
+                    <p style="font-size:0.74rem; color:#64748b; margin:0 0 10px;">
+                        Format <strong>.MP3, .M4A, .WAV</strong> (Maks. 15MB). File tersimpan di server sendiri sehingga autoplay 100% cepat &amp; lancar tanpa hambatan hak cipta.
+                    </p>
+                    <input type="file" name="music_file" id="musicFileInput" class="form-control" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="font-size:0.82rem; padding:6px 10px;">
+                    <div id="audioSelectPreview" style="display:none; margin-top:8px;">
+                        <small style="color:#10b981; font-weight:600; font-size:0.72rem; display:block; margin-bottom:4px;">✓ File dipilih (bisa dites putar):</small>
+                        <audio id="audioLocalPlayer" controls style="width:100%; height:32px;"></audio>
+                    </div>
+                </div>
+
+                <!-- Opsi 2: URL Link / YouTube -->
+                <div style="background:#ffffff; padding:14px; border-radius:10px; border:1px solid #e2e8f0;">
+                    <div style="font-weight:700; font-size:0.84rem; color:#0f172a; margin-bottom:4px;">
+                        Atau Gunakan Link URL
+                    </div>
+                    <p style="font-size:0.74rem; color:#64748b; margin:0 0 10px;">
+                        Jika tidak mengupload file, Anda bisa memasukkan tautan file MP3 online atau link video YouTube.
+                    </p>
+                    <input type="url" name="music_url" class="form-control" style="font-size:0.82rem;"
+                           value="<?= htmlspecialchars($wedding['music_url'] ?? '', ENT_QUOTES) ?>" 
+                           placeholder="https://example.com/song.mp3 atau https://youtube.com/watch?v=...">
+                </div>
+            </div>
         </div>
 
         <!-- ── FOTO SHARE / WHATSAPP PREVIEW (OPEN GRAPH - PORTRAIT) ── -->
@@ -431,6 +515,19 @@ function applyCrop() {
 
     closeCropModal();
 }
+
+// Preview newly chosen audio file before saving
+document.getElementById('musicFileInput')?.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+        const file = this.files[0];
+        const previewContainer = document.getElementById('audioSelectPreview');
+        const player = document.getElementById('audioLocalPlayer');
+        if (previewContainer && player) {
+            player.src = URL.createObjectURL(file);
+            previewContainer.style.display = 'block';
+        }
+    }
+});
 </script>
 </body>
 </html>
