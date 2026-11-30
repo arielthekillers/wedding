@@ -163,8 +163,11 @@ include __DIR__ . '/partials/wedding_nav.php';
                         Jika tidak mengupload file, Anda bisa memasukkan tautan file MP3 online atau link video YouTube.
                     </p>
                     <input type="url" name="music_url" class="form-control" style="font-size:0.82rem;"
-                           value="<?= htmlspecialchars($wedding['music_url'] ?? '', ENT_QUOTES) ?>" 
+                           value="<?= (!empty($isLocalMusic) ? '' : htmlspecialchars($wedding['music_url'] ?? '', ENT_QUOTES)) ?>" 
                            placeholder="https://example.com/song.mp3 atau https://youtube.com/watch?v=...">
+                    <small style="color:#94a3b8; font-size:0.7rem; margin-top:5px; display:block;">
+                        * Jika file MP3 diupload, file MP3 otomatis diprioritaskan.
+                    </small>
                 </div>
             </div>
         </div>
