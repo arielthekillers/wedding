@@ -2146,6 +2146,7 @@ if (preg_match('#(uploads/.+)$#', $rawOgImage, $m)) {
     <script>
         // Music Player Variables & Helpers
         let isPlaying = false;
+        let shouldPlay = false;
         let ytPlayer = null;
         <?php if (!empty($wedding['music_url'])): 
             $yt_id = null;
@@ -2174,10 +2175,18 @@ if (preg_match('#(uploads/.+)$#', $rawOgImage, $m)) {
                     events: {
                         'onReady': (e) => {
                             console.log('YT Player Ready');
+                            if (shouldPlay) {
+                                try {
+                                    ytPlayer.playVideo();
+                                } catch (err) {
+                                    console.log('YT playVideo failed:', err);
+                                }
+                            }
                         },
                         'onStateChange': (e) => {
                             if (e.data === YT.PlayerState.PLAYING) {
                                 musicBtn.classList.add('playing');
+                                musicBtn.classList.remove('paused');
                                 isPlaying = true;
                             } else {
                                 musicBtn.classList.remove('playing');
@@ -2192,24 +2201,50 @@ if (preg_match('#(uploads/.+)$#', $rawOgImage, $m)) {
         function toggleMusic() {
             if (isYT) {
                 if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') {
-                    console.log('YouTube Player not ready yet');
+                    shouldPlay = true;
+                    if (musicBtn) {
+                        musicBtn.classList.add('playing');
+                        musicBtn.classList.remove('paused');
+                    }
+                    console.log('YouTube Player not ready yet, queued to play on ready');
                     return;
                 }
-                isPlaying ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+                if (isPlaying) {
+                    shouldPlay = false;
+                    ytPlayer.pauseVideo();
+                    if (musicBtn) {
+                        musicBtn.classList.remove('playing');
+                        musicBtn.classList.add('paused');
+                    }
+                    isPlaying = false;
+                } else {
+                    shouldPlay = true;
+                    try {
+                        ytPlayer.playVideo();
+                    } catch (err) {
+                        console.log('Error playing YT:', err);
+                    }
+                }
             } else {
                 const bgMusic = document.getElementById('bgMusic');
                 if (!bgMusic) return;
                 if (isPlaying) {
                     bgMusic.pause();
-                    musicBtn.classList.remove('playing');
-                    musicBtn.classList.add('paused');
+                    if (musicBtn) {
+                        musicBtn.classList.remove('playing');
+                        musicBtn.classList.add('paused');
+                    }
                     isPlaying = false;
                 } else {
                     bgMusic.play().then(() => {
-                        musicBtn.classList.remove('paused');
-                        musicBtn.classList.add('playing');
+                        if (musicBtn) {
+                            musicBtn.classList.remove('paused');
+                            musicBtn.classList.add('playing');
+                        }
                         isPlaying = true;
-                    }).catch(e => console.log('Autoplay blocked:', e));
+                    }).catch(e => {
+                        console.log('Autoplay blocked by browser policy:', e);
+                    });
                 }
             }
         }
@@ -2249,10 +2284,15 @@ if (preg_match('#(uploads/.+)$#', $rawOgImage, $m)) {
             toggleMusic();
         }
 
-        // Keep the click fallback
-        document.body.addEventListener('click', function initAudio() {
-            if (!isPlaying && !document.getElementById('openingOverlay')) toggleMusic();
-        }, { once: true });
+        // Keep the click / touch fallback if overlay is absent or closed
+        function triggerAutoplayFallback() {
+            if (!isPlaying && !document.getElementById('openingOverlay')) {
+                toggleMusic();
+            }
+        }
+        ['click', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, triggerAutoplayFallback, { once: true, passive: true });
+        });
 
         // Reveal Animation logic
         document.addEventListener('DOMContentLoaded', function() {
