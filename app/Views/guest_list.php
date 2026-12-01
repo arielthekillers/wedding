@@ -54,8 +54,8 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
             <p style="color:#94a3b8;margin:0;">Sistem undangan masih kosong. Mulai dengan membuat kategori & tambah tamu.</p>
         </div>
         <?php else: ?>
-        <table style="width: 100%; border-collapse: collapse;">
-            <tr style="text-align:left;">
+        <table class="guest-table" style="width: 100%; border-collapse: collapse;">
+            <tr class="guest-table-head" style="text-align:left;">
                 <th style="padding: 12px 20px; font-size:0.85rem; color:#475569; border-bottom: 2px solid var(--border);">Silsilah Tamu / Link</th>
                 <th style="padding: 12px 20px; font-size:0.85rem; color:#475569; border-bottom: 2px solid var(--border); width: 120px;">Kategori</th>
                 <th style="padding: 12px 20px; font-size:0.85rem; color:#475569; border-bottom: 2px solid var(--border); text-align:right; width: 250px;">Aksi</th>
@@ -80,16 +80,16 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
                            . "*{$coupleNames}*";
             ?>
             <tr class="guest-row cat-<?= $g['category_id'] ?>" style="border-bottom: 1px solid #f1f5f9;">
-                <td style="padding: 12px 20px;">
+                <td class="guest-name-cell" style="padding: 12px 20px;">
                     <div style="font-size:0.95rem; font-weight:600; color:#1e293b;"><?= htmlspecialchars($g['name']) ?></div>
                 </td>
-                <td style="padding: 12px 20px;">
+                <td class="guest-cat-cell" style="padding: 12px 20px;">
                     <span style="display:inline-block; font-size:0.75rem; background:#ede9fe; color:var(--primary); padding:3px 10px; border-radius:20px; font-weight:600; white-space:nowrap;">
                         <?= htmlspecialchars($g['category_name']) ?>
                     </span>
                 </td>
-                <td style="padding: 12px 20px; text-align:right;">
-                    <div style="display:inline-flex; gap:6px; align-items:center; position:relative;">
+                <td class="guest-actions-cell" style="padding: 12px 20px; text-align:right;">
+                    <div class="guest-actions-wrap" style="display:inline-flex; gap:6px; align-items:center; position:relative;">
                         <button onclick="copyLink('<?= htmlspecialchars($link, ENT_QUOTES) ?>', <?= $g['id'] ?>)" class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center; gap:4px; padding:6px 10px; font-size:0.75rem;">
                             <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>Salin</span>
                         </button>
@@ -97,7 +97,7 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
                            target="_blank" class="btn btn-sm" style="display:inline-flex; align-items:center; gap:4px; background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:6px 10px; font-size:0.75rem;">
                            <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>WA</span>
                         </a>
-                        <span style="color:#e2e8f0; margin:0 4px;">|</span>
+                        <span class="action-divider" style="color:#e2e8f0; margin:0 4px;">|</span>
                         <button onclick="openEditModal(<?= $g['id'] ?>, '<?= htmlspecialchars(addslashes($g['name'])) ?>', <?= $g['category_id'] ?>)" 
                                 class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center; gap:4px; color:#d97706; padding:6px 10px; font-size:0.75rem;">
                                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"></path></svg><span>Edit</span>
@@ -107,7 +107,7 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
                            <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg><span>Hapus</span>
                         </span>
                         
-                        <div id="flash-<?= $g['id'] ?>" style="font-size:0.7rem; color:#166534; font-weight:700; position:absolute; display:none; top:-20px; right:0;">✓ URL disalin</div>
+                        <div id="flash-<?= $g['id'] ?>" class="copy-flash" style="font-size:0.7rem; color:#166534; font-weight:700; position:absolute; display:none; top:-20px; right:0;">✓ URL disalin</div>
                     </div>
                 </td>
             </tr>
@@ -268,6 +268,74 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
     .cat-filter-btn.active .cat-count { color: rgba(255,255,255,0.8); }
     .cat-filter-btn.active .cat-del { color: #fecaca; }
     .cat-filter-btn.active .cat-del:hover { color: #fff; }
+
+    /* Responsive Mobile Layout for Guest List */
+    @media (max-width: 768px) {
+        .guest-table,
+        .guest-table tbody {
+            display: block;
+            width: 100%;
+        }
+        .guest-table-head {
+            display: none !important;
+        }
+        .guest-row {
+            display: flex !important;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 16px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .guest-name-cell {
+            padding: 0 !important;
+            flex: 1 1 auto;
+            min-width: 140px;
+        }
+        .guest-cat-cell {
+            padding: 0 !important;
+            flex: 0 0 auto;
+        }
+        .guest-actions-cell {
+            padding: 10px 0 0 0 !important;
+            width: 100%;
+            flex: 1 1 100%;
+            text-align: left !important;
+            border-top: 1px dashed #f1f5f9;
+        }
+        .guest-actions-wrap {
+            display: flex !important;
+            flex-wrap: wrap;
+            gap: 6px !important;
+            width: 100%;
+        }
+        .guest-actions-wrap > button,
+        .guest-actions-wrap > a,
+        .guest-actions-wrap > span:not(.action-divider) {
+            flex: 1 1 auto;
+            justify-content: center;
+            padding: 7px 8px !important;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .guest-actions-wrap > a {
+            background: #dcfce7 !important;
+            border-color: #bbf7d0 !important;
+        }
+        .action-divider {
+            display: none !important;
+        }
+        .copy-flash {
+            top: -24px !important;
+            right: auto !important;
+            left: 0 !important;
+            background: #dcfce7;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+    }
 </style>
 
 <script>
@@ -276,7 +344,7 @@ function filterGuests(val, btnElement) {
     const rows = document.querySelectorAll('.guest-row');
     rows.forEach(row => {
         if (val === 'all' || row.classList.contains(val)) {
-            row.style.display = 'table-row';
+            row.style.display = '';
         } else {
             row.style.display = 'none';
         }
