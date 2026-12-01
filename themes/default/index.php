@@ -2000,9 +2000,12 @@ if (preg_match('#(uploads/.+)$#', $rawOgImage, $m)) {
                         </div>
                         <p style="font-size: 0.8rem; color: #555 !important; line-height: 1.4; margin: 0; word-break: break-word;"><?= nl2br(htmlspecialchars($m['message'])) ?></p>
                         <?php if (!empty($m['reply'])): ?>
-                        <div style="margin-top: 8px; padding: 8px 10px; background: #faf6ef; border-radius: 8px; border-left: 2.5px solid var(--gold);">
-                            <small style="color: var(--gold); font-weight: 700; display: block; margin-bottom: 2px; font-size: 0.7rem;">Balasan:</small>
-                            <p style="margin: 0; font-size: 0.76rem; color: #666 !important; line-height: 1.35;"><?= nl2br(htmlspecialchars($m['reply'])) ?></p>
+                        <div style="margin-top: 8px; padding: 8px 10px; background: #faf6ef; border-radius: 8px; border-left: 2.5px solid var(--gold); display: flex; gap: 8px; align-items: flex-start;">
+                            <img src="<?= htmlspecialchars($ogImgUrl) ?>" alt="<?= htmlspecialchars($ogBride . ' & ' . $ogGroom) ?>" width="28" height="28" style="border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1.5px solid var(--gold); margin-top: 2px;">
+                            <div style="flex: 1; min-width: 0;">
+                                <small style="color: var(--gold); font-weight: 700; display: block; margin-bottom: 2px; font-size: 0.7rem;">Balasan <?= htmlspecialchars($ogBride . ' & ' . $ogGroom) ?>:</small>
+                                <p style="margin: 0; font-size: 0.76rem; color: #666 !important; line-height: 1.35; word-break: break-word;"><?= nl2br(htmlspecialchars($m['reply'])) ?></p>
+                            </div>
                         </div>
                         <?php endif; ?>
                     </div>
