@@ -99,11 +99,11 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
                         </a>
                         <span class="action-divider" style="color:#e2e8f0; margin:0 4px;">|</span>
                         <button onclick="openEditModal(<?= $g['id'] ?>, '<?= htmlspecialchars(addslashes($g['name'])) ?>', <?= $g['category_id'] ?>)" 
-                                class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center; gap:4px; color:#d97706; padding:6px 10px; font-size:0.75rem;">
+                                class="btn btn-ghost btn-sm btn-guest-edit" title="Edit" style="display:inline-flex; align-items:center; gap:4px; color:#d97706; padding:6px 10px; font-size:0.75rem;">
                                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"></path></svg><span>Edit</span>
                         </button>
                         <span onclick="confirmGuestDelete(event, <?= $g['id'] ?>, '<?= htmlspecialchars(addslashes($g['name'])) ?>')" 
-                           class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center; gap:4px; color:#dc2626; padding:6px 10px; font-size:0.75rem; cursor:pointer;">
+                           class="btn btn-ghost btn-sm btn-guest-del" title="Hapus" style="display:inline-flex; align-items:center; gap:4px; color:#dc2626; padding:6px 10px; font-size:0.75rem; cursor:pointer;">
                            <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg><span>Hapus</span>
                         </span>
                         
@@ -269,6 +269,10 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
     .cat-filter-btn.active .cat-del { color: #fecaca; }
     .cat-filter-btn.active .cat-del:hover { color: #fff; }
 
+    .guest-row.filtered-hidden {
+        display: none !important;
+    }
+
     /* Responsive Mobile Layout for Guest List */
     @media (max-width: 768px) {
         .guest-table,
@@ -280,7 +284,7 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
             display: none !important;
         }
         .guest-row {
-            display: flex !important;
+            display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
@@ -306,16 +310,17 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
         }
         .guest-actions-wrap {
             display: flex !important;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 6px !important;
             width: 100%;
+            align-items: center;
         }
         .guest-actions-wrap > button,
         .guest-actions-wrap > a,
         .guest-actions-wrap > span:not(.action-divider) {
             flex: 1 1 auto;
             justify-content: center;
-            padding: 7px 8px !important;
+            padding: 7px 10px !important;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
             background: #f8fafc;
@@ -323,6 +328,23 @@ $weddingUrl = $scheme . '://' . $host . $basePath . '/' . $wedding['slug'];
         .guest-actions-wrap > a {
             background: #dcfce7 !important;
             border-color: #bbf7d0 !important;
+        }
+        .guest-actions-wrap .btn-guest-edit,
+        .guest-actions-wrap .btn-guest-del {
+            flex: 0 0 auto !important;
+            width: 34px !important;
+            height: 34px !important;
+            padding: 0 !important;
+        }
+        .guest-actions-wrap .btn-guest-edit span,
+        .guest-actions-wrap .btn-guest-del span {
+            display: none !important;
+        }
+        .guest-actions-wrap .btn-guest-edit svg,
+        .guest-actions-wrap .btn-guest-del svg {
+            width: 14px !important;
+            height: 14px !important;
+            margin: 0 !important;
         }
         .action-divider {
             display: none !important;
@@ -344,9 +366,9 @@ function filterGuests(val, btnElement) {
     const rows = document.querySelectorAll('.guest-row');
     rows.forEach(row => {
         if (val === 'all' || row.classList.contains(val)) {
-            row.style.display = '';
+            row.classList.remove('filtered-hidden');
         } else {
-            row.style.display = 'none';
+            row.classList.add('filtered-hidden');
         }
     });
 
